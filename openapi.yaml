@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: Traffy Fondue Exchange API
   description: |
@@ -418,6 +418,76 @@ paths:
               schema:
                 $ref: "#/components/schemas/JoinForwardResponse"
 
+webhooks:
+  new-issue:
+    post:
+      summary: New Issue Webhook Event
+      description: |
+        ระบบ Traffy Fondue จะส่งรายละเอียดของเคสใหม่ที่หน่วยงานได้รับ ออกไปยัง Webhook URL แบบ HTTP POST ทันทีเมื่อมีเรื่องแจ้งใหม่เข้ามาในหน่วยงาน (Non-Quota)
+
+        หมายเหตุ: เพื่อป้องกันการเกิด loop
+        - จะไม่ส่ง event ที่เกิดจาก API /new-issue
+        - ห้ามส่งข้อมูลที่ได้รับมาจาก Traffy Fondue webhook วนกลับมาที่ API /new-issue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookNewIssuePayload"
+      responses:
+        "200":
+          description: Webhook acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookAckResponse"
+
+  update-issue:
+    patch:
+      summary: Status Update Webhook Event
+      description: |
+        ระบบ Traffy Fondue จะส่งข้อมูลอัปเดตออกไปยัง Webhook URL แบบ HTTP PATCH ทันทีที่เรื่องแจ้งมีการอัปเดตหรือเปลี่ยนสถานะ (Non-Quota)
+
+        หมายเหตุ: เพื่อป้องกันการเกิด loop
+        - จะไม่ส่ง event ที่เกิดจาก API /update-issue
+        - ห้ามส่งข้อมูลที่ได้รับมาจาก Traffy Fondue webhook วนกลับมาที่ API /update-issue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookUpdateIssuePayload"
+      responses:
+        "200":
+          description: Webhook acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookAckResponse"
+
+  "chat/comment":
+    post:
+      summary: Chat / Comment Webhook Event
+      description: |
+        ระบบ Traffy Fondue จะส่งข้อมูลออกไปยัง Webhook URL แบบ HTTP POST ทันทีที่มีข้อความแชท หรือมีการประเมินโดยผู้แจ้ง (Non-Quota)
+
+        หมายเหตุ: เพื่อป้องกันการเกิด loop
+        - จะไม่ส่ง event ที่เกิดจาก API /comment
+        - ห้ามส่งข้อมูลที่ได้รับมาจาก Traffy Fondue webhook วนกลับมาที่ API /comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookChatCommentPayload"
+      responses:
+        "200":
+          description: Webhook acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookAckResponse"
+
 components:
   securitySchemes:
     BearerAuth:
@@ -439,8 +509,7 @@ components:
           type: number
           example: 0.123
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
           description: "null ได้ถ้า unlimited (ไม่ใช่ -1)"
           example: 820
         quota_limit:
@@ -501,14 +570,11 @@ components:
           items:
             type: string
         timestamp_inprogress:
-          type: string
-          nullable: true
+          type: [string, "null"]
         timestamp_finished:
-          type: string
-          nullable: true
+          type: [string, "null"]
         org_finished:
-          type: string
-          nullable: true
+          type: [string, "null"]
         is_follow:
           type: boolean
           description: มีการติดตามเรื่องหรือไม่
@@ -524,8 +590,7 @@ components:
         confirmed:
           type: boolean
         star:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         count_reopen:
           type: integer
         last_activity:
@@ -544,8 +609,7 @@ components:
         source:
           type: string
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         org_id:
           type: array
           items:
@@ -579,11 +643,9 @@ components:
         type_en:
           type: string
         issue_category_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         org_category_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
           description: "null = ใช้หมวดหมู่กลาง"
         status:
           type: string
@@ -596,11 +658,9 @@ components:
         is_forward:
           type: boolean
         issue_status_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         org_status_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
           description: "null = ใช้สถานะกลาง"
 
     IssueTimelineItem:
@@ -609,29 +669,23 @@ components:
         timestamp:
           type: string
         status_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         status:
           type: string
         org_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         org:
-          type: string
-          nullable: true
+          type: [string, "null"]
         user_id:
-          type: string
-          nullable: true
+          type: [string, "null"]
           description: รหัสประจำตัวผู้แจ้งหรือ จนท. ที่กดอัปเดต
         user_name:
-          type: string
-          nullable: true
+          type: [string, "null"]
           description: ชื่อของ จนท. (หรือเป็นคำว่า ผู้แจ้ง)
         note:
           type: string
         photo:
-          type: string
-          nullable: true
+          type: [string, "null"]
           description: ลิงก์ URL รูปภาพผลการดำเนินงาน
 
     IssueChatItem:
@@ -639,8 +693,7 @@ components:
       description: รายการข้อความแชทระหว่างเจ้าหน้าที่กับผู้แจ้ง (ห้ามเผยแพร่สู่สาธารณะ)
       properties:
         org_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
           description: รหัสหน่วยงาน (null หากเป็นข้อความจากผู้แจ้ง)
           example: 43152
         comment_type:
@@ -676,8 +729,7 @@ components:
         source:
           type: string
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         ticket_id:
           type: string
         api_log_session_id:
@@ -718,8 +770,7 @@ components:
             confirmed:
               type: boolean
             star:
-              type: integer
-              nullable: true
+              type: [integer, "null"]
             count_reopen:
               type: integer
             last_activity:
@@ -729,8 +780,7 @@ components:
               description: รหัสประจำตัวของผู้แจ้ง
               example: "c8b91e4a2d"
             reporter_phone:
-              type: string
-              nullable: true
+              type: [string, "null"]
               description: เบอร์โทรศัพท์ของผู้แจ้ง
               example: "0999999999"
             orgs:
@@ -760,8 +810,7 @@ components:
         source:
           type: string
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         org_id:
           type: array
           items:
@@ -806,8 +855,7 @@ components:
         source:
           type: string
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         text:
           type: string
         count:
@@ -856,8 +904,7 @@ components:
         source:
           type: string
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         org_id:
           type: array
           items:
@@ -884,8 +931,7 @@ components:
           type: integer
           example: 1
         org_category_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
           example: null
         photo:
           type: string
@@ -917,8 +963,7 @@ components:
         source:
           type: string
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         api_log_session_id:
           type: string
 
@@ -929,19 +974,16 @@ components:
           type: integer
           example: 1
         org_statuses_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
           example: null
         status:
           type: string
           example: "รอรับเรื่อง"
         status_en:
-          type: string
-          nullable: true
+          type: [string, "null"]
           example: "Pending"
         status_type:
-          type: string
-          nullable: true
+          type: [string, "null"]
           example: "waiting"
         sort_order:
           type: integer
@@ -982,8 +1024,7 @@ components:
         source:
           type: string
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         api_log_session_id:
           type: string
 
@@ -1001,8 +1042,7 @@ components:
           type: integer
           description: "ใหม่ — เลือกหมวดหมู่กลางตรงๆ"
         org_category_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
           description: "ใหม่ — เลือกหมวดหมู่ custom ของหน่วยงานตรงๆ (ส่ง null/\"null\" ได้)"
         category_name_th:
           type: string
@@ -1076,8 +1116,7 @@ components:
         exec_time:
           type: number
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         api_log_session:
           type: string
           description: "⚠️ สะกดไม่มี _id ต่างจาก API อื่น"
@@ -1123,8 +1162,7 @@ components:
           type: integer
           description: "ใหม่ — เลือกสถานะกลางตรงๆ"
         org_status_id:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
           description: "ใหม่ — เลือกสถานะ custom ของหน่วยงานตรงๆ (nullable ผ่าน null/\"\"/\"null\", ต้องไม่เป็น null ถ้าจะใช้ทางนี้)"
         state_name:
           type: string
@@ -1195,8 +1233,7 @@ components:
         exec_time:
           type: number
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         org_id:
           type: string
         api_log_session_id:
@@ -1247,8 +1284,7 @@ components:
         exec_time:
           type: number
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         api_log_session_id:
           type: string
         api_log_session_id_star:
@@ -1286,8 +1322,7 @@ components:
         exec_time:
           type: number
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         api_log_session_id:
           type: string
         api_log_session_id_messagecomment:
@@ -1356,8 +1391,7 @@ components:
         exec_time:
           type: number
         credit_balance:
-          type: integer
-          nullable: true
+          type: [integer, "null"]
         api_log_session_id:
           type: string
         api_log_session_id_join_forward:
@@ -1369,3 +1403,250 @@ components:
             - type: array
               items: {}
             - type: object
+
+    WebhookOrgItem:
+      type: object
+      properties:
+        org:
+          type: string
+          description: ชื่อหน่วยงาน
+          example: "Traffy @ ITS Lab2"
+        org_id:
+          type: integer
+          description: รหัสหน่วยงาน
+          example: 151
+
+    WebhookNewIssuePayload:
+      type: object
+      properties:
+        event:
+          type: string
+          description: ประเภทของเหตุการณ์ (new-issue)
+          example: "new-issue"
+        timestamp:
+          type: string
+          description: วันเวลาที่แจ้ง (UTC+7)
+          example: "2026-10-10 19:19:37.389642"
+        ticket_id:
+          type: string
+          description: หมายเลขเรื่องแจ้งในระบบ Fondue
+          example: "2026-ABCDEF"
+        client_ticket_id:
+          type: [string, "null"]
+          description: หมายเลขเรื่องแจ้ง ของทางฝั่งที่รับ Webhook (ถ้ามี)
+          example: "ABCDE12345678"
+        description:
+          type: string
+          description: ข้อความรายละเอียดปัญหา
+          example: "ทดสอบแจ้งเข้าหน่วยงาน 2026-10-10"
+        type:
+          type: string
+          description: ประเภทปัญหา (ภาษาไทย)
+          example: "อื่นๆ"
+        type_en:
+          type: string
+          description: ประเภทปัญหา (ภาษาอังกฤษ)
+          example: "Other"
+        issue_category_id:
+          type: integer
+          description: รหัสหมวดหมู่ปัญหา
+          example: 12
+        org_category_id:
+          type: [integer, "null"]
+          description: รหัสหมวดหมู่หน่วยงาน (null เมื่อไม่มี)
+          example: null
+        status:
+          type: string
+          description: สถานะ (ภาษาไทย)
+          example: "รอรับเรื่อง"
+        status_en:
+          type: string
+          description: สถานะ (ภาษาอังกฤษ)
+          example: "Open"
+        is_follow:
+          type: boolean
+          description: สถานะการติดตามเรื่อง
+          example: false
+        is_forward:
+          type: boolean
+          description: สถานะการส่งต่อเรื่อง
+          example: false
+        issue_status_id:
+          type: integer
+          description: รหัสสถานะของเรื่องแจ้ง
+          example: 1
+        org_status_id:
+          type: [integer, "null"]
+          description: รหัสสถานะของหน่วยงาน (null เมื่อไม่มี)
+          example: null
+        status_type:
+          type: string
+          description: ประเภทของสถานะ
+          example: "start"
+        photo:
+          type: string
+          description: ลิงก์ภาพประกอบการแจ้ง (string URL ไม่ใช่ array)
+          example: "https://storage.googleapis.com/traffy_public_bucket/attachment/2026-10/7f3358882698a7d4f1d23d93be009ab2.jpeg"
+        latitude:
+          type: string
+          description: ละติจูดพิกัด GPS (WGS84)
+          example: "14.077771879738362"
+        longitude:
+          type: string
+          description: ลองจิจูดพิกัด GPS (WGS84)
+          example: "100.60131479546563"
+        address:
+          type: string
+          description: ที่อยู่สถานที่เกิดเหตุ
+          example: "112 ถนนพหลโยธิน ตำบลคลองหนึ่ง อำเภอคลองหลวง ปทุมธานี 12120"
+        sender_user_id:
+          type: string
+          description: รหัสประจำตัวผู้อัปเดต
+          example: "abcdefghijklmn"
+        sender_user_name:
+          type: string
+          description: ชื่อของ จนท. (ถ้าส่งโดยผู้แจ้ง จะเป็นคำว่า "ผู้แจ้ง")
+          example: "ผู้แจ้ง"
+        orgs:
+          type: array
+          description: รายชื่อหน่วยงานที่รับผิดชอบ
+          items:
+            $ref: "#/components/schemas/WebhookOrgItem"
+
+    WebhookUpdateIssuePayload:
+      type: object
+      properties:
+        event:
+          type: string
+          description: ประเภทของเหตุการณ์ (update-issue)
+          example: "update-issue"
+        timestamp:
+          type: string
+          description: วันเวลาที่อัปเดต (UTC+7)
+          example: "2026-10-10 18:00:05.753977+0700"
+        ticket_id:
+          type: string
+          description: หมายเลขเรื่องแจ้งในระบบ Fondue
+          example: "2026-ABCDEF"
+        client_ticket_id:
+          type: [string, "null"]
+          description: หมายเลขเรื่องแจ้ง ของทางฝั่งที่รับ Webhook (ถ้ามี)
+          example: "ABCDE12345678"
+        status:
+          type: string
+          description: สถานะที่อัปเดต (ภาษาไทย)
+          example: "กำลังดำเนินการ"
+        status_en:
+          type: string
+          description: สถานะที่อัปเดต (ภาษาอังกฤษ)
+          example: "In Progress"
+        status_type:
+          type: string
+          description: ประเภทของสถานะ
+          example: "inprogress"
+        is_follow:
+          type: boolean
+          description: สถานะการติดตามเรื่อง
+          example: false
+        is_forward:
+          type: boolean
+          description: สถานะการส่งต่อเรื่อง
+          example: false
+        issue_status_id:
+          type: integer
+          description: รหัสสถานะของเรื่องแจ้ง
+          example: 2
+        org_status_id:
+          type: [integer, "null"]
+          description: รหัสสถานะของหน่วยงาน (null เมื่อไม่มี)
+          example: null
+        sender_user_id:
+          type: string
+          description: รหัสประจำตัวผู้อัปเดต
+          example: "zyxwvutsrqpo"
+        sender_user_name:
+          type: string
+          description: ชื่อของ จนท. (ถ้าส่งโดยผู้แจ้ง จะเป็นคำว่า "ผู้แจ้ง")
+          example: "จนท. Traffy Fondue"
+        tl_org_id:
+          type: [integer, "null"]
+          description: รหัสหน่วยงานผู้ดำเนินการ (ถ้าเป็นผู้แจ้งจะเป็น null)
+          example: 151
+        tl_org:
+          type: [string, "null"]
+          description: ชื่อหน่วยงานผู้ดำเนินการ (ถ้าเป็นผู้แจ้งจะเป็น null)
+          example: "Traffy @ ITS Lab2"
+        tl_status:
+          type: string
+          description: สถานะที่ถูกบันทึกลง time line (รวมถึง "ติดตามเรื่อง" และ "ส่งต่อ" ด้วย)
+          example: "กำลังดำเนินการ"
+        note:
+          type: string
+          description: คำอธิบายประกอบการอัปเดต
+          example: "ทดสอบปรับสถานะ"
+        photo:
+          type: [array, "null"]
+          description: ภาพถ่ายหลังการแก้ไข (ถ้าไม่มีการแนบรูป จะเป็น null)
+          items:
+            type: string
+          example:
+            - "https://storage.googleapis.com/traffy_public_bucket/attachment/2026-10/5b2aeca91541bff9d5515e6bb194f40a.jpg"
+
+    WebhookChatCommentPayload:
+      type: object
+      properties:
+        event:
+          type: string
+          enum: ["chat", "rating", "comment", "chat_staff_only"]
+          description: ประเภทของเหตุการณ์ เช่น chat, rating, comment, chat_staff_only
+          example: "chat"
+        message_comment_id:
+          type: integer
+          description: รหัสความคิดเห็นในระบบ
+          example: 12345678
+        message_id:
+          type: integer
+          description: รหัสข้อความในระบบ
+          example: 1234567
+        ticket_id:
+          type: string
+          description: หมายเลขเรื่องแจ้งในระบบ Fondue
+          example: "2026-ABCDEF"
+        client_ticket_id:
+          type: [string, "null"]
+          description: หมายเลขเรื่องแจ้ง ของทางฝั่งที่รับ Webhook (ถ้ามี)
+          example: "ABCDE12345678"
+        comment:
+          type: string
+          description: ข้อความแสดงความคิดเห็น
+          example: "ทดสอบส่งข้อความจากเจ้าหน้าที่"
+        timestamp:
+          type: string
+          description: วันเวลาที่มีการแสดงความคิดเห็น (UTC+7)
+          example: "2026-09-17 15:13:57.662001"
+        sender_org_id:
+          type: [integer, "null"]
+          description: รหัสหน่วยงานผู้ส่ง (ถ้ามี)
+          example: 151
+        sender_org:
+          type: [string, "null"]
+          description: ชื่อหน่วยงานผู้ส่ง (ถ้ามี)
+          example: "Traffy @ ITS Lab2"
+        sender_user_id:
+          type: string
+          description: รหัสประจำตัวผู้ส่งข้อความ
+          example: "zyxwvutsrqpo"
+        sender_user_name:
+          type: string
+          description: ชื่อของ จนท. (ถ้าส่งโดยผู้แจ้ง จะเป็นคำว่า "ผู้แจ้ง")
+          example: "จนท. Traffy Fondue"
+
+    WebhookAckResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "success"
+        message:
+          type: string
+          example: ""

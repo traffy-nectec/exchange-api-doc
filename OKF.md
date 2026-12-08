@@ -10,7 +10,7 @@
 - **KR 1.1:** จัดทำและรวบรวม Endpoint ทั้งหมดของ Exchange API ครอบคลุมทั้ง Inbound (ส่งข้อมูลเข้า), Outbound (ดึงข้อมูลออก), และ Real-time Push (Webhooks)
 - **KR 1.2:** พัฒนา Interactive Web Portal (`docs.html`, `index.html`) ที่มีระบบ Live Search, Collapsible Sections (เปิด Request/cURL เป็นค่าเริ่มต้น และซ่อน Response/JSON Schema เพื่อความสะอาด), และปุ่มคัดลอกโค้ด
 - **KR 1.3:** แปลงสเปกจาก Google Docs และ Notion มาเป็นเอกสาร Markdown ที่มีโครงสร้างชัดเจน พร้อม Schema, Parameters, Error Codes, และ Example Requests/Responses
-- **KR 1.4:** จัดทำ OpenAPI 3.0.3 Specification (`openapi.yaml`) ที่ผ่านการ Validate สามารถนำไป Import เข้า Swagger UI, Postman หรือใช้สร้าง Client SDK ได้ทันที
+- **KR 1.4:** จัดทำ OpenAPI 3.1.0 Specification (`openapi.yaml`) ที่ครอบคลุมทั้ง REST Endpoints และ Real-time Webhooks และผ่านการ Validate สามารถนำไป Import เข้า Swagger UI, Postman หรือใช้สร้าง Client SDK ได้ทันที
 - **KR 1.5:** บันทึกและกำกับการตัดสินใจเชิงสถาปัตยกรรมผ่าน Architecture Decision Records ([`ADR.md`](ADR.md)) เพื่อให้ข้อกำหนดทางเทคนิคสอดคล้องกับพฤติกรรมจริงของ Live Server อย่างสมบูรณ์ (Contract Alignment)
 - **KR 1.6:** วางโครงสร้างการนำทางบนเอกสารเว็บแบบ Single Source of Truth โดยแยกเวอร์ชันออกจากเมนูนำทางด้านซ้าย เพื่อลดความซ้ำซ้อนและป้องกันข้อผิดพลาดในการดูแลรักษาเวอร์ชัน (ADR-008)
 - **KR 1.7:** พัฒนาโครงสร้างการแสดงผลหัวการ์ด API เป็น 2 บรรทัด (Two-Row Hierarchy) แยกชื่อฟังก์ชันคำอธิบายภาษาไทยและ Full Production URL ออกจากกันอย่างชัดเจน พร้อมกลไก Strict Line-Break และ Cache-Busting เพื่อความสะดวกในการอ่านและเรียกใช้งาน (ADR-009, ADR-010)
@@ -19,6 +19,7 @@
 - **KR 1.10:** บรรจุฟิลด์ `client_ticket_id` และข้อมูลระบุตัวตนผู้ส่ง (`sender_user_id`, `sender_user_name`) ลงใน Webhook Events ทั้ง 3 รูปแบบ พร้อมจัดระเบียบตาราง Output Parameters ของเอกสารสาธารณะให้กระชับและตรงตาม Business Payload (ADR-015)
 - **KR 1.11:** ปรับปรุงความถูกต้องของโครงสร้างผลลัพธ์ใน `get-issue/v2` ให้ใช้ `user_id` และ `user_name` ใน Timeline, เพิ่ม `comment_type` ใน Chat Logs, และระบุคอลัมน์ `user_id` ในไฟล์ CSV `download-issues/v2` ให้ตรงตาม Live Server 100% (ADR-016)
 - **KR 1.12:** ระบุข้อกำหนดการป้องกัน Webhook Loop อย่างชัดเจนครบถ้วน ทั้งมิติ Outbound Event Suppression (ไม่ส่ง event จาก Action API ฝั่งตนเอง) และ Inbound Echo Prevention (ห้ามนำข้อมูลจาก Webhook วนกลับมายิง Action API) (ADR-017)
+- **KR 1.13:** อัปเกรด `openapi.yaml` เป็น OpenAPI 3.1.0 พร้อมบรรจุ Real-time Webhooks ทั้ง 3 เหตุการณ์ (`new-issue`, `update-issue`, `chat/comment`) ให้สเปกที่ดาวน์โหลดสมบูรณ์ตรงตามหน้าเอกสาร 100% (ADR-018)
 
 ### 🎯 Objective 2: ลดระยะเวลาและภาระงานในการ Onboarding หน่วยงานใหม่ (Fast Integration)
 - **KR 2.1:** มี Onboarding Flow ที่ชัดเจน 4 ขั้นตอน ตั้งแต่การกรอกแบบฟอร์มขอใช้งาน การรับสิทธิ์ การแลก Token และการเริ่มยิง API
