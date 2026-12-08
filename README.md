@@ -100,6 +100,10 @@ curl --location 'https://publicapi.traffy.in.th/exchange-api/get-issues/v2?org_i
 
 ## 📝 ประวัติการเปลี่ยนแปลง (Change Log)
 
+### 2026-12-08
+- **อัปเกรด `openapi.yaml` เป็น OpenAPI 3.1.0 และเพิ่ม Real-time Webhooks:** อัปเกรดสเปกจาก `3.0.3` → `3.1.0` (แปลง `nullable: true` เป็น `type: [..., "null"]` ตาม JSON Schema 2020-12) และเพิ่มส่วน `webhooks:` ครบทั้ง 3 เหตุการณ์ (`new-issue` POST โดยระบุ `photo` เป็น `string`, `update-issue` PATCH, และ `chat/comment` POST) พร้อม Schema (`WebhookNewIssuePayload`, `WebhookUpdateIssuePayload`, `WebhookChatCommentPayload`, `WebhookAckResponse`) ให้ตรงตาม `docs/webhooks.md` และ `docs.html` (อ้างอิง Issue #22)
+- บันทึกการตัดสินใจเชิงสถาปัตยกรรม [ADR-018](ADR.md#adr-018-การอัปเกรด-openapiyaml-เป็น-openapi-310-และเพิ่ม-real-time-webhooks-specification)
+
 ### 2026-12-02
 - **อัปเดต Timeline ในหน้า Change Log ของ `docs.html`:** เพิ่มประวัติการเปลี่ยนแปลงย้อนหลังจาก `2026-09-26` จนถึง `2026-11-11` (ครอบคลุม `2026-10-05`, `2026-10-16`, `2026-10-20`, `2026-11-06`, `2026-11-08`, `2026-11-11`) พร้อมอัปเดตลิงก์ใน Sidebar และ Mobile Quick Jump
 

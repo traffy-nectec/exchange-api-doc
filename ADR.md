@@ -23,6 +23,7 @@
 * [ADR-015: การปรับปรุง Webhook Event Contract ให้ครอบคลุม `client_ticket_id` และข้อมูลผู้ส่ง (`sender_user_id`, `sender_user_name`) พร้อมการจัดระเบียบตาราง Output Parameters](#adr-015-การปรับปรุง-webhook-event-contract-ให้ครอบคลุม-client_ticket_id-และข้อมูลผู้ส่ง-sender_user_id-sender_user_name-พร้อมการจัดระเบียบตาราง-output-parameters)
 * [ADR-016: การปรับปรุงความถูกต้องของโครงสร้าง Timeline (`user_id`, `user_name`), ข้อมูลแชท (`comment_type`), คอลัมน์ CSV (`user_id`), และข้อความเตือน Loop ป้องกันข้อผิดพลาด](#adr-016-การปรับปรุงความถูกต้องของโครงสร้าง-timeline-user_id-user_name-ข้อมูลแชท-comment_type-คอลัมน์-csv-user_id-และข้อความเตือน-loop-ป้องกันข้อผิดพลาด)
 * [ADR-017: การปรับปรุงข้อกำหนดการป้องกัน Webhook Loop ให้ครอบคลุม Outbound Event Suppression และ Echo Loop Prevention](#adr-017-การปรับปรุงข้อกำหนดการป้องกัน-webhook-loop-ให้ครอบคลุม-outbound-event-suppression-และ-echo-loop-prevention)
+* [ADR-018: การอัปเกรด `openapi.yaml` เป็น OpenAPI 3.1.0 และเพิ่ม Real-time Webhooks Specification](#adr-018-การอัปเกรด-openapiyaml-เป็น-openapi-310-และเพิ่ม-real-time-webhooks-specification)
 
 ---
 
@@ -420,6 +421,27 @@ API `POST /exchange-api/comment/v1` มีพารามิเตอร์ `com
 
 ### ผลสืบเนื่อง (Consequences)
 - **ข้อดี:** ชี้แจงพฤติกรรมของระบบ Traffy Fondue ในการกรอง event ฝั่งตนเอง (Outbound Event Suppression) ให้ชัดเจน ลดความสับสนของผู้พัฒนา และตอกย้ำข้อควรระวังในการป้องกัน Echo Loop ฝั่งผู้รับอย่างมีประสิทธิภาพ
+
+---
+
+## ADR-018: การอัปเกรด `openapi.yaml` เป็น OpenAPI 3.1.0 และเพิ่ม Real-time Webhooks Specification
+
+### สถานะ (Status)
+**Accepted** (มีผลบังคับใช้ตั้งแต่วันที่ 2026-12-08, อ้างอิง Issue #22)
+
+### บริบท (Context)
+เดิมไฟล์ `openapi.yaml` ใช้สเปก OpenAPI `3.0.3` ซึ่งยังไม่รองรับฟิลด์ `webhooks:` ในระดับ Top-level ทำให้ไฟล์ OpenAPI ที่ให้ดาวน์โหลดขาดรายละเอียดของ Real-time Webhooks ทั้ง 3 เหตุการณ์ (`new-issue`, `update-issue`, `chat/comment`)
+
+### การตัดสินใจ (Decision)
+1. อัปเกรดเวอร์ชันของ `openapi.yaml` จาก `3.0.3` เป็น `3.1.0` และแปลง `nullable: true` ทั้งหมดให้เป็นรูปแบบ JSON Schema 2020-12 (`type: [<type>, "null"]`)
+2. เพิ่มส่วน `webhooks:` สำหรับ 3 เหตุการณ์ตาม `docs/webhooks.md` และ `docs.html`:
+   - `new-issue` (`POST`) — กำหนดฟิลด์ `photo` เป็น `string` (ไม่ใช่ array)
+   - `update-issue` (`PATCH`) — กำหนดฟิลด์ `photo` เป็น `["array", "null"]` และ `tl_org_id`, `tl_org` รองรับ `null`
+   - `chat/comment` (`POST`) — ครอบคลุม `event` (`chat`, `rating`, `comment`, `chat_staff_only`) และฟิลด์ผู้ส่งครบถ้วน
+3. เพิ่ม Component Schemas (`WebhookOrgItem`, `WebhookNewIssuePayload`, `WebhookUpdateIssuePayload`, `WebhookChatCommentPayload`, `WebhookAckResponse`) และอัปเดต Change Log ใน `docs.html` และ `README.md`
+
+### ผลสืบเนื่อง (Consequences)
+- **ข้อดี:** ไฟล์ `openapi.yaml` ครอบคลุมทั้ง REST Endpoints (14 paths) และ Real-time Webhooks (3 events) ครบถ้วนตรงตามหน้าเอกสาร และผ่านการตรวจสอบความถูกต้องตามมาตรฐาน OpenAPI 3.1.0
 
 
 

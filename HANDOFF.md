@@ -27,7 +27,7 @@
 | **`ADR.md`** | Architecture Decision Records บันทึกการตัดสินใจเชิงสถาปัตยกรรมและข้อตกลง API |
 | **`CONTEXT.md`** | สถาปัตยกรรมการเชื่อมต่อ, Data Schemas, และ Security Principles |
 | **`HANDOFF.md`** | เอกสารส่งมอบงาน บันทึกการปรับปรุง และแนวทางการต่อยอด |
-| **`openapi.yaml`** | สเปกมาตรฐาน OpenAPI 3.0.3 สำหรับนำเข้า Swagger / Postman หรือใช้สร้าง SDK |
+| **`openapi.yaml`** | สเปกมาตรฐาน OpenAPI 3.1.0 (ครอบคลุม REST Endpoints และ Real-time Webhooks) สำหรับนำเข้า Swagger / Postman หรือใช้สร้าง SDK |
 | **`docs/overview.md`** | สรุปภาพรวมและ Onboarding Flow 4 ขั้นตอน (Synchronized จาก Notion) |
 | **`docs/authentication.md`**| รายละเอียดการเรียก `get-auth`, JWT Header, และการจัดการโควต้า |
 | **`docs/query-apis.md`** | เอกสาร API ดึงข้อมูล (`get-issues`, `get-issue`, `download-issues`, `search-org`, ฯลฯ) |
@@ -39,6 +39,14 @@
 ---
 
 ## 3. บันทึกการปรับปรุงล่าสุด (Latest Updates & Changelog)
+
+### 🔌 OpenAPI 3.1.0 Upgrade & Real-time Webhooks Spec (Version: 2026-12-08)
+- **อัปเกรด `openapi.yaml` จาก OpenAPI `3.0.3` → `3.1.0`:**
+  - แปลง `nullable: true` ทั้งหมดเป็น JSON Schema 2020-12 (`type: [<type>, "null"]`)
+  - เพิ่ม `webhooks:` ครบทั้ง 3 เหตุการณ์ (`new-issue` POST โดยฟิลด์ `photo` เป็น `string`, `update-issue` PATCH, และ `chat/comment` POST) พร้อม Component Schemas และตรวจสอบความถูกต้องผ่าน Swagger Validator API
+  - อัปเดต Change Log ใน `docs.html` และ `README.md` (อ้างอิง Issue #22)
+- **Architecture Decision Records (ADR):**
+  - บันทึก [ADR-018](ADR.md#adr-018-การอัปเกรด-openapiyaml-เป็น-openapi-310-และเพิ่ม-real-time-webhooks-specification)
 
 ### 🔄 Webhook Loop Prevention & Event Suppression Clarification (Version: 2026-11-11)
 - **ปรับปรุงข้อความเตือนและเงื่อนไขการส่ง Webhook ป้องกัน Loop:**
